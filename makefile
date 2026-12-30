@@ -17,7 +17,7 @@ YELLOW := \033[0;33m
 RED    := \033[0;31m
 NC     := \033[0m
 
-.PHONY: help build rebuild up up-quiet down stop restart logs ps shell update clean prune
+.PHONY: help build rebuild up up-quiet down stop restart logs ps shell update upgrade clean prune
 
 # ------------------------------------------------------------
 # Справка (цель по умолчанию)
@@ -35,6 +35,7 @@ help:
 	@echo "  make ps        — статус контейнеров"
 	@echo "  make shell     — зайти в контейнер (SERVICE=web)"
 	@echo "  make update    — обновить образы из registry и пересоздать"
+	@echo "  make upgrade   — update + apt update -y + apt upgrade -y на хосте"
 	@echo "  make clean     — удалить контейнеры, сети и тома"
 	@echo "  make prune     — очистить неиспользуемые образы/сети"
 	@echo ""
@@ -124,6 +125,17 @@ update:
 	@$(DC) ps
 	@echo "$(GREEN)>>> Логи (Ctrl+C для выхода)$(NC)"
 	$(DC) logs -f --tail=$(LOG_TAIL)
+
+# ------------------------------------------------------------
+# Полное обновление: docker update + apt update/upgrade
+# ------------------------------------------------------------
+upgrade:
+	@echo "$(GREEN)>>> [1/2] Обновление контейнеров$(NC)"
+	$(MAKE) update
+	@echo "$(GREEN)>>> [2/2] Обновление пакетов на хосте$(NC)"
+	sudo apt update -y
+	sudo apt upgrade -y
+	@echo "$(GREEN)>>> Готово$(NC)"
 
 # ------------------------------------------------------------
 # Очистка
